@@ -1,4 +1,5 @@
-numpy
+numpy>=2.0
 matplotlib
 pyyaml
 pytest
+pypulseq>=1.5,<1.6

@@ -78,6 +78,14 @@ def test_readout_gradient_section6():
     assert A.readout_gradient(50e3, 240.0, CFG["physics"]["gamma_bar"]) == pytest.approx(4.9, abs=0.05)
 
 
+@pytest.mark.parametrize("N, bw_khz, gx", [(64, 25.0, 2.45), (128, 50.0, 4.89), (256, 100.0, 9.79)])
+def test_bandwidth_scales_with_matrix(N, bw_khz, gx):
+    T_ro = CFG["sequence"]["readout_duration"]
+    bw = A.readout_bandwidth(N, T_ro)
+    assert bw / 1e3 == pytest.approx(bw_khz)
+    assert A.readout_gradient(bw, 240.0, CFG["physics"]["gamma_bar"]) == pytest.approx(gx, abs=0.01)
+
+
 def test_dummy_scans_worst_case_is_csf_low_angle():
     n = {a: A.dummy_scans(TIS["CSF"]["T1"], a, TR) for a in CFG["scenario1"]["flip_angles"]}
     assert max(n, key=n.get) in (5, 10)

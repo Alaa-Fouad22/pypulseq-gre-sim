@@ -6,7 +6,11 @@ sequence:
   type: cartesian_spoiled_gre
   TR: 100.0              # repetition time [ms]
   TE: 10.0               # echo time [ms]
-  readout_bandwidth: 50000.0   # total receive bandwidth [Hz] (assumed starting value)
+  readout_duration: 2.56       # ADC duration [ms], same for every matrix size.
+                               # Bandwidth scales with N: BW = N / duration
+                               # (N=64: 25 kHz, N=128: 50 kHz, N=256: 100 kHz),
+                               # so T2* blur during readout is equal for all N.
+  rf_duration: 0.5             # block pulse duration [ms]
   rf_spoil_increment: 117.0    # quadratic RF spoiling increment [deg]
   rf_pulse: block              # hard pulse, no slice selection
   NEX: 1                       # averages (noise-free simulation)
@@ -60,6 +64,14 @@ scenario2:
   experiment_B:            # FOV sweep at fixed matrix
     matrix: 128
     FOVs: [180.0, 240.0, 300.0]
+
+# Scanner hardware limits (typical 3 T values, from the PyPulseq GRE example)
+system:
+  max_grad: 28.0         # [mT/m]
+  max_slew: 150.0        # [T/m/s]
+  rf_ringdown_time: 0.02 # [ms]
+  rf_dead_time: 0.1      # [ms]
+  adc_dead_time: 0.01    # [ms]
 
 physics:
   gamma_bar: 42577478.518  # gyromagnetic ratio / 2pi for 1H [Hz/T]

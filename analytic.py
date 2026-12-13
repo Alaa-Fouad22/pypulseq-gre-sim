@@ -133,6 +133,11 @@ def adc_duration(N, BW_Hz):
     return N / BW_Hz * 1e3
 
 
+def readout_bandwidth(N, duration_ms):
+    """Total receive bandwidth [Hz] = N / readout duration (fixed duration, BW scales with N)."""
+    return N / (duration_ms * 1e-3)
+
+
 # ---------------------------------------------------------------------------
 # Approach to steady state (dummy scans)
 # ---------------------------------------------------------------------------
@@ -223,10 +228,13 @@ def main(cfg: dict | None = None):
         row = "  ".join(f"{d / px:5.2f}" for d in cfg["lesions"]["diameters_mm"])
         print(f"  pixel {px:5.3f} mm (FOV {F:.0f}, N {N}):  {row}")
 
-    BW = seq["readout_bandwidth"]
     gb = cfg["physics"]["gamma_bar"]
-    print(f"\nReadout: Gx = {readout_gradient(BW, s1['FOV'], gb):.2f} mT/m at FOV {s1['FOV']:.0f} mm; "
-          f"ADC duration {adc_duration(s1['matrix'], BW):.2f} ms (N={s1['matrix']})")
+    T_ro = seq["readout_duration"]
+    print(f"\nReadout (fixed duration {T_ro} ms, bandwidth scales with N)")
+    print("  set   FOV  N    BW[kHz]  Gx[mT/m]")
+    for tag, F, N in settings:
+        BW = readout_bandwidth(N, T_ro)
+        print(f"  {tag}   {F:5.0f} {N:3d}  {BW / 1e3:7.1f}  {readout_gradient(BW, F, gb):7.2f}")
 
     les = cfg["lesions"]
     lc = lesion_contrast(les, tis["WM"], s2["flip_angle"], TR, TE)
