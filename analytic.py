@@ -9,6 +9,7 @@ reference plots to results/analytic/.
 from __future__ import annotations
 
 import math
+from numbers import Integral
 from pathlib import Path
 
 import numpy as np
@@ -18,8 +19,23 @@ CONFIG_PATH = Path(__file__).with_name("config.yaml")
 
 
 def load_config(path: str | Path = CONFIG_PATH) -> dict:
-    with open(path) as f:
-        return yaml.safe_load(f)
+    path = Path(path).resolve()
+    cfg = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if "base_config" not in cfg:
+        return cfg
+    base = yaml.safe_load((path.parent / cfg.pop("base_config")).read_text(encoding="utf-8"))
+    if "base_config" in base:
+        raise ValueError("An experiment configuration must reference a standalone base configuration")
+    return _merge_config(base, cfg)
+
+
+def _merge_config(base, overrides):
+    merged = base.copy()
+    for key, value in overrides.items():
+        previous = base.get(key)
+        merged[key] = (_merge_config(previous, value)
+                       if isinstance(previous, dict) and isinstance(value, dict) else value)
+    return merged
 
 
 # ---------------------------------------------------------------------------
@@ -115,9 +131,16 @@ def kspace_params(FOV_mm, N):
 # ---------------------------------------------------------------------------
 # 2.6 Scan time
 # ---------------------------------------------------------------------------
+def validate_nex(value: int) -> int:
+    """Validate the number of complete Cartesian acquisitions."""
+    if isinstance(value, bool) or not isinstance(value, Integral) or value < 1:
+        raise ValueError("NEX must be a positive integer")
+    return int(value)
+
+
 def scan_time(TR_ms, N_pe, NEX=1):
     """Nominal acquisition time [s] = TR * N_PE * NEX (dummy scans excluded)."""
-    return TR_ms * N_pe * NEX / 1000.0
+    return TR_ms * N_pe * validate_nex(NEX) / 1000.0
 
 
 # ---------------------------------------------------------------------------
@@ -194,7 +217,8 @@ def main(cfg: dict | None = None):
         print(f"  {a:4d}   {s['WM']:.4f}  {s['GM']:.4f}  {s['CSF']:.4f}  {s['WM'] - s['GM']:+.4f}")
 
     cc = contrast_curve(tis["WM"], tis["GM"], TR, TE)
-    print(f"\nWM-GM crossover : {cc['crossover_deg']:.1f} deg")
+    crossing = cc["crossover_deg"]
+    print("\nWM-GM crossover : " + (f"{crossing:.1f} deg" if crossing is not None else "none"))
     print(f"WM-GM optimum   : {cc['optimum_deg']:.1f} deg (difference {cc['max_diff']:.4f})")
 
     print("\nVFA sanity check on analytical data (should recover T1 exactly)")
@@ -239,7 +263,7 @@ def main(cfg: dict | None = None):
     les = cfg["lesions"]
     lc = lesion_contrast(les, tis["WM"], s2["flip_angle"], TR, TE)
     print(f"\nLesion contrast vs WM at {s2['flip_angle']} deg: {lc['contrast']:+.1%} "
-          f"({'OK' if lc['ok'] else 'TOO WEAK: change lesion T1/PD'})")
+          f"({'OK' if lc['ok'] else 'weak intrinsic contrast, interpret normalized recovery with care'})")
 
     _plots(cfg, cc)
 
@@ -278,7 +302,9 @@ def _plots(cfg, cc):
     ax2 = ax1.twinx()
     ax2.plot(cc["angles"], cc["rel"], color="#9467bd", ls="--", label="(WM-GM)/(WM+GM)")
     ax2.set_ylabel("Relative contrast", color="#9467bd")
-    ax1.set_title(f"Crossover {cc['crossover_deg']:.1f} deg, max difference {cc['optimum_deg']:.1f} deg")
+    crossing = cc["crossover_deg"]
+    crossing_text = f"{crossing:.1f} deg" if crossing is not None else "none"
+    ax1.set_title(f"Crossover {crossing_text}, max difference {cc['optimum_deg']:.1f} deg")
     fig.tight_layout()
     fig.savefig(out / "wm_gm_contrast.png", dpi=150)
     plt.close(fig)

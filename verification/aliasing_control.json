@@ -1,0 +1,7 @@
+{
+  "measured_vs_ideal_folded_relative_l2": 0.03890705364733284,
+  "measured_vs_outside_fov_removed_relative_l2": 0.27916968780046914,
+  "measured_peak": 0.24878870580519616,
+  "ideal_folded_peak": 0.2508357696930628,
+  "clipped_peak": 0.13088577600233411
+}

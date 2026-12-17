@@ -12,8 +12,9 @@ sequence:
                                # so T2* blur during readout is equal for all N.
   rf_duration: 0.5             # block pulse duration [ms]
   rf_spoil_increment: 117.0    # quadratic RF spoiling increment [deg]
+  spoiler_cycles_per_pixel: 2 # readout-axis phase cycles per reconstructed pixel
   rf_pulse: block              # hard pulse, no slice selection
-  NEX: 1                       # averages (noise-free simulation)
+  NEX: 1                       # complete Cartesian passes, averaged in complex k-space
   dummy_tolerance: 0.01        # dummies run until transient < 1% of steady state
 
 # Tissue properties at 3 T.
@@ -65,10 +66,16 @@ scenario2:
     FOVs: [180.0, 240.0, 300.0]
 
 phantom:
+  kind: mrzero
+  properties: table2
+  allow_fallback: true
   source_url: https://raw.githubusercontent.com/MRsources/MRzero-Core/main/documentation/playground_mr0/numerical_brain_cropped.mat
   width_mm: 240.0
   spacing_mm: 0.25
   roi_min_fraction: 0.90
+  fallback_grid:
+    width_mm: 240.0
+    spacing_mm: 0.25
 
 simulation:
   max_states: 200

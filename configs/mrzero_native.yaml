@@ -1,0 +1,10 @@
+base_config: ../config.yaml
+phantom:
+  properties: native
+  allow_fallback: false
+  native_t2prime_ms: 30.0
+  native_t2prime_provenance: MRzero Core 1.6.1 VoxelGridPhantom.load_mat default of 0.03 s used as a model assumption
+scenario2:
+  select_from_scenario1: false
+output:
+  dir: verification/post_implementation/native

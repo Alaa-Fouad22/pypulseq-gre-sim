@@ -1,0 +1,11 @@
+{
+  "sampled_wm_gm_separation_max_deg": 45.0,
+  "crossover_linear_deg": 14.859122739611163,
+  "sampled_relative_contrast_max_deg": 90.0,
+  "sampled_peaks_deg": {
+    "WM": 30.0,
+    "GM": 20.0,
+    "CSF": 10.0
+  },
+  "archived_magnitude_rel_l2": 0.0
+}

@@ -2,16 +2,20 @@
 from __future__ import annotations
 
 import argparse
+from importlib.metadata import version
+import json
 from pathlib import Path
+import sys
 
 import analytic as A
 import scenario1
 import scenario2
-from phantom import load_brain
+from phantom import effective_config, insert_lesions, load_study_brains
+from sequence import measure_acquisition, seq_name
 from simulate import sanity_check
 
 
-def _report(path, cfg, sanity, first, second, brain):
+def _report(path, cfg, sanity, first, second, brain, selected):
     seq = cfg["sequence"]
     contrast = A.contrast_curve(cfg["tissues"]["WM"], cfg["tissues"]["GM"],
                                 seq["TR"], seq["TE"])
@@ -22,9 +26,10 @@ def _report(path, cfg, sanity, first, second, brain):
     lines = [
         "# Spoiled GRE simulation results",
         "",
-        f"TR {seq['TR']:g} ms, TE {seq['TE']:g} ms. The brain anatomy comes from the "
-        f"MRzero numerical phantom and uses the configured 3 T tissue values on a "
-        f"{brain.labels.shape[0]} × {brain.labels.shape[1]} grid at {brain.spacing_mm:g} mm.",
+        f"TR {seq['TR']:g} ms and nominal TE {seq['TE']:g} ms. The phantom is "
+        f"{brain.provenance['kind']} with {brain.provenance['properties']} material values on a "
+        f"{brain.labels.shape[0]} × {brain.labels.shape[1]} grid at {brain.spacing_mm:g} mm. "
+        "The run manifest records measured timing and material provenance. [Run manifest](run_manifest.json)",
         "",
         "## Uniform-phantom verification",
         "",
@@ -63,7 +68,8 @@ def _report(path, cfg, sanity, first, second, brain):
         "",
         "## Scenario 2 and hypothesis H2",
         "",
-        f"The sweep used {second['angle_deg']:g}°, selected from Scenario 1. "
+        f"The sweep used {second['angle_deg']:g}°, "
+        f"{'selected from Scenario 1' if selected else 'fixed for the proposal comparison'}. "
         f"The predicted WM-relative contrast of a pure lesion was {second['true_contrast']:+.1%}. "
         "Recovery divides the measured lesion-to-local-WM contrast by that prediction.",
         "",
@@ -126,22 +132,48 @@ def _report(path, cfg, sanity, first, second, brain):
 
 
 def main(cfg: dict) -> None:
+    brain, lesioned = load_study_brains(cfg)
+    cfg = effective_config(cfg, brain)
     print("1. Analytical predictions", flush=True)
     A.main(cfg)
     print("\n2. PyPulseq and uniform-phantom verification", flush=True)
     sanity = sanity_check(cfg)
     print(f"Uniform CSF signal error {sanity['relative_error']:.2%}", flush=True)
-    brain = load_brain(cfg)
     print("\n3. Scenario 1 flip-angle sweep", flush=True)
     first = scenario1.main(cfg, brain)
-    print(f"\n4. Scenario 2 flip angle selected from Scenario 1: {first['best_flip_deg']:g} deg",
-          flush=True)
+    selected = cfg["scenario2"].get("select_from_scenario1", brain.provenance["kind"] == "mrzero")
+    angle = first["best_flip_deg"] if selected else cfg["scenario2"]["flip_angle"]
+    print(f"\n4. Scenario 2 flip angle {angle:g} deg", flush=True)
     print("\n5. Scenario 2 matrix and FOV sweeps", flush=True)
-    second = scenario2.main(cfg, angle=first["best_flip_deg"], brain=brain)
+    second = scenario2.main(cfg, angle=angle, brain=brain, lesioned=lesioned)
     print("\n6. Results and hypothesis comparison", flush=True)
     path = Path(cfg["output"]["dir"]) / "report.md"
-    _report(path, cfg, sanity, first, second, brain)
+    _write_manifest(path.parent, cfg, brain, second, lesioned=lesioned)
+    _report(path, cfg, sanity, first, second, brain, selected)
     print(f"Report written to {path}")
+
+
+def _write_manifest(folder, cfg, brain, second, *, lesioned=None):
+    s1 = cfg["scenario1"]
+    settings = [(a, s1["FOV"], s1["matrix"]) for a in s1["flip_angles"]]
+    settings.extend((second["angle_deg"], row["fov_mm"], row["matrix"]) for row in second["protocols"])
+    acquisitions = [measure_acquisition(folder/"seq"/f"{seq_name(*setting)}.seq", cfg)
+                    for setting in dict.fromkeys(settings)]
+    if lesioned is None:
+        lesioned = insert_lesions(brain, cfg)
+    manifest = dict(
+        configuration=cfg, phantom={**brain.provenance, "grid_shape": list(brain.labels.shape),
+                                   "spacing_mm": brain.spacing_mm,
+                                   "phase_support_mm": brain.phase_support()},
+        lesions=[vars(lesion) for lesion in lesioned.lesions],
+        acquisition_assumptions=dict(noise=False, B0_offset_hz=0, B1_relative=1, diffusion=0),
+        acquisitions=acquisitions, software={"python": sys.version.split()[0], **{
+            package: version(package) for package in (
+                "pypulseq", "MRzeroCore", "torch", "numpy", "scipy", "finufft", "matplotlib", "PyYAML")
+        }},
+    )
+    (folder/"run_manifest.json").write_text(json.dumps(manifest, indent=2, default=str) + "\n",
+                                          encoding="utf-8")
 
 
 if __name__ == "__main__":

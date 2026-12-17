@@ -1,0 +1,6 @@
+# Preserve the signed Pulseq exports and their serializer padding byte for byte.
+/verification/final_fix/baseline/seq/*.seq -text -whitespace
+
+# Preserve CRLF records in the validated tables while checking other whitespace.
+/verification/final_fix/*/scenario1/*.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+/verification/final_fix/*/scenario2/*.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

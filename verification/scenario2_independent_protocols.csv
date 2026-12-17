@@ -1,0 +1,6 @@
+experiment,fov_mm,matrix,nominal_pixel_mm,ideal_sinc_magnitude_fwhm_mm,nominal_scan_s,phase_wrap,readout_wrap,exact_phase_outside_fraction,exact_readout_outside_fraction,archived_magnitude_rel_l2
+A,240,64,3.75,4.525159233012107,6.4,False,False,0.0,0.0,0.0
+A/B,240,128,1.875,2.2625796165060534,12.8,False,False,0.0,0.0,0.0
+A,240,256,0.9375,1.1312898082530267,25.6,False,False,0.0,0.0,0.0
+B,180,128,1.40625,1.6969347123795402,12.8,True,True,0.1026046715993445,0.0001320173255103807,0.0
+B,300,128,2.34375,2.828224520632567,12.8,False,False,0.0,0.0,0.0

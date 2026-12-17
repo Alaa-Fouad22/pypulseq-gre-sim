@@ -1,0 +1,19 @@
+{
+  "controls": [
+    [
+      40,
+      0
+    ],
+    [
+      80,
+      0
+    ],
+    [
+      80,
+      1
+    ]
+  ],
+  "max_relative_extra_cycle_change": 0.01679832330896658,
+  "max_relative_single_step_rf_cycle_change": 0.00017268062730124711,
+  "audit_scope": "Diagnostic measurements; no T1 pass threshold is applied"
+}

@@ -1,0 +1,8 @@
+{
+  "archived_files_unchanged": 111,
+  "byte_identical_sequence_files": 11,
+  "identical_study_tables_and_arrays": {
+    "scenario1": 4,
+    "scenario2": 7
+  }
+}

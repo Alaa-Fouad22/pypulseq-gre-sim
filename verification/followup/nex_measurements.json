@@ -1,0 +1,39 @@
+[
+  {
+    "nex": 1,
+    "n": 16,
+    "dummies": 20,
+    "acquired_lines": 16,
+    "adc_samples": 256,
+    "nominal_scan_s": 1.6,
+    "total_s": 3.6000000000000068,
+    "rf_spacing_min_ms": 99.99999999999987,
+    "rf_spacing_max_ms": 100.00000000000054,
+    "raw_center_abs": [
+      0.12100863456726074
+    ],
+    "averaged_center_abs": 0.12100863456726074,
+    "image_mean_abs": 0.12100863487748637,
+    "primary_ideal_signal": 0.12149014002910377,
+    "max_complex_mean_error": 0.0
+  },
+  {
+    "nex": 2,
+    "n": 16,
+    "dummies": 20,
+    "acquired_lines": 32,
+    "adc_samples": 512,
+    "nominal_scan_s": 3.2,
+    "total_s": 5.200000000000005,
+    "rf_spacing_min_ms": 99.99999999999964,
+    "rf_spacing_max_ms": 100.00000000000054,
+    "raw_center_abs": [
+      0.12100863456726074,
+      0.12100822478532791
+    ],
+    "averaged_center_abs": 0.12100843340158463,
+    "image_mean_abs": 0.12100843370027403,
+    "primary_ideal_signal": 0.12149014002910377,
+    "max_complex_mean_error": 0.0
+  }
+]

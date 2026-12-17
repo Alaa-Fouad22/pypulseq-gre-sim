@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites name="pytest tests">
+  <testsuite name="pytest" errors="0" failures="0" skipped="0" tests="17" time="8.302" timestamp="2026-12-17T01:41:17.171978+02:00">
+    <testcase classname="tests.test_final_review_fixes" name="test_malformed_mat_fallback_and_native_error[missing]" time="0.396" />
+    <testcase classname="tests.test_final_review_fixes" name="test_malformed_mat_fallback_and_native_error[empty]" time="0.450" />
+    <testcase classname="tests.test_final_review_fixes" name="test_malformed_mat_fallback_and_native_error[text]" time="0.322" />
+    <testcase classname="tests.test_final_review_fixes" name="test_malformed_mat_fallback_and_native_error[127]" time="0.310" />
+    <testcase classname="tests.test_final_review_fixes" name="test_malformed_mat_fallback_and_native_error[128]" time="0.310" />
+    <testcase classname="tests.test_final_review_fixes" name="test_malformed_mat_fallback_and_native_error[180]" time="0.273" />
+    <testcase classname="tests.test_final_review_fixes" name="test_malformed_mat_fallback_and_native_error[500]" time="0.255" />
+    <testcase classname="tests.test_final_review_fixes" name="test_malformed_mat_fallback_and_native_error[valid]" time="0.153" />
+    <testcase classname="tests.test_final_review_fixes" name="test_an_unrelated_loader_type_error_is_not_hidden" time="0.006" />
+    <testcase classname="tests.test_final_review_fixes" name="test_edge_only_wm_falls_back_before_scenario2" time="0.779" />
+    <testcase classname="tests.test_final_review_fixes" name="test_integrated_eligibility_preserves_valid_baseline_geometry" time="0.264" />
+    <testcase classname="tests.test_final_review_fixes" name="test_rf_increment_measured_from_serialized_phase_train[117.0]" time="0.102" />
+    <testcase classname="tests.test_final_review_fixes" name="test_rf_increment_measured_from_serialized_phase_train[169.0]" time="0.113" />
+    <testcase classname="tests.test_final_review_fixes" name="test_rejects_rf_increment_mismatch" time="0.099" />
+    <testcase classname="tests.test_final_review_fixes" name="test_rejects_corrupted_serialized_phase[[ADC]-ADC receiver phase does not match]" time="0.129" />
+    <testcase classname="tests.test_final_review_fixes" name="test_rejects_corrupted_serialized_phase[[RF]-do not follow a quadratic phase train]" time="0.123" />
+    <testcase classname="tests.test_final_review_fixes" name="test_accepts_pulseq_rounding_in_rf_measurement" time="0.226" />
+  </testsuite>
+</testsuites>

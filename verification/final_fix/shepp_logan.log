@@ -1,0 +1,542 @@
+﻿1. Analytical predictions
+Table 4. Ernst angles (TR = 100 ms)
+  WM   T1 =    832 ms   Ernst =  27.5 deg
+  GM   T1 =   1331 ms   Ernst =  21.9 deg
+  CSF  T1 =   4300 ms   Ernst =  12.3 deg
+
+Table 5. Predicted signal (a.u.)
+  angle      WM      GM     CSF   WM-GM
+     5   0.0479  0.0537  0.0707  -0.0059
+    10   0.0878  0.0940  0.0995  -0.0062
+    20   0.1315  0.1248  0.0905  +0.0067
+    30   0.1381  0.1190  0.0704  +0.0191
+    45   0.1215  0.0962  0.0496  +0.0253
+    60   0.0997  0.0756  0.0367  +0.0241
+    90   0.0641  0.0468  0.0217  +0.0173
+
+WM-GM crossover : 15.6 deg
+WM-GM optimum   : 47.8 deg (difference 0.0254)
+
+VFA sanity check on analytical data (should recover T1 exactly)
+  WM   true    832 ms   fitted   832.00 ms
+  GM   true   1331 ms   fitted  1331.00 ms
+  CSF  true   4300 ms   fitted  4300.00 ms
+
+Dummy scans needed (transient < 1%)
+  angle    WM    GM   CSF
+     5      9    21   103
+    10     19    33   109
+    20     22    32    65
+    30     18    24    38
+    45     12    15    20
+    60      8     9    11
+    90      1     1     1
+
+Table 6. k-space and scan time
+  set   FOV  N    pixel      dk     kmax  scan[s]
+  A     240  64   3.750  0.00417  0.133    6.4
+  A     240 128   1.875  0.00417  0.267   12.8
+  A     240 256   0.938  0.00417  0.533   25.6
+  B     180 128   1.406  0.00556  0.356   12.8
+  B     240 128   1.875  0.00417  0.267   12.8
+  B     300 128   2.344  0.00333  0.213   12.8
+
+Table 7. Lesion diameter in pixels
+  pixel 3.750 mm (FOV 240, N 64):   0.27   0.53   0.80
+  pixel 1.875 mm (FOV 240, N 128):   0.53   1.07   1.60
+  pixel 0.938 mm (FOV 240, N 256):   1.07   2.13   3.20
+  pixel 1.406 mm (FOV 180, N 128):   0.71   1.42   2.13
+  pixel 2.344 mm (FOV 300, N 128):   0.43   0.85   1.28
+
+Readout (fixed duration 2.56 ms, bandwidth scales with N)
+  set   FOV  N    BW[kHz]  Gx[mT/m]
+  A     240  64     25.0     2.45
+  A     240 128     50.0     4.89
+  A     240 256    100.0     9.79
+  B     180 128     50.0     6.52
+  B     240 128     50.0     4.89
+  B     300 128     50.0     3.91
+
+Lesion contrast vs WM at 45 deg: -25.4% (OK)
+
+Plots saved to verification\final_fix\shepp_logan\analytic/
+
+2. PyPulseq and uniform-phantom verification
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0030946 s
+Compute Graph
+Computing Graph: 0.295923 s
+Analyze Graph
+Analyzing Graph: 0.0062956 s
+Converting Rust -> Python: 0.0812422 s
+<<<< Rust <<<<
+Uniform CSF signal error 0.80%
+
+3. Scenario 1 flip-angle sweep
+Scenario 1 | 5 deg
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.004437 s
+Compute Graph
+Computing Graph: 0.0139951 s
+Analyze Graph
+Analyzing Graph: 0.0003829 s
+Converting Rust -> Python: 0.0043818 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0047612 s
+Compute Graph
+Computing Graph: 0.0177483 s
+Analyze Graph
+Analyzing Graph: 0.0004782 s
+Converting Rust -> Python: 0.0066598 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0031487 s
+Compute Graph
+Computing Graph: 0.3678057 s
+Analyze Graph
+Analyzing Graph: 0.0073373 s
+Converting Rust -> Python: 0.12627791 s
+<<<< Rust <<<<
+Scenario 1 | 10 deg
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0038285 s
+Compute Graph
+Computing Graph: 0.0164012 s
+Analyze Graph
+Analyzing Graph: 0.0004594 s
+Converting Rust -> Python: 0.0056002 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0045542 s
+Compute Graph
+Computing Graph: 0.0262205 s
+Analyze Graph
+Analyzing Graph: 0.0006505 s
+Converting Rust -> Python: 0.0083762 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0021145 s
+Compute Graph
+Computing Graph: 0.39047208 s
+Analyze Graph
+Analyzing Graph: 0.0106475 s
+Converting Rust -> Python: 0.1210901 s
+<<<< Rust <<<<
+Scenario 1 | 20 deg
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0028183 s
+Compute Graph
+Computing Graph: 0.0221324 s
+Analyze Graph
+Analyzing Graph: 0.0005412 s
+Converting Rust -> Python: 0.0067329 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0187645 s
+Compute Graph
+Computing Graph: 0.0483143 s
+Analyze Graph
+Analyzing Graph: 0.0015905 s
+Converting Rust -> Python: 0.0090303 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0237008 s
+Compute Graph
+Computing Graph: 0.69380033 s
+Analyze Graph
+Analyzing Graph: 0.0096572 s
+Converting Rust -> Python: 0.1987637 s
+<<<< Rust <<<<
+Scenario 1 | 30 deg
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0173635 s
+Compute Graph
+Computing Graph: 0.0330673 s
+Analyze Graph
+Analyzing Graph: 0.0004657 s
+Converting Rust -> Python: 0.0057955 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0021059 s
+Compute Graph
+Computing Graph: 0.0264055 s
+Analyze Graph
+Analyzing Graph: 0.000527 s
+Converting Rust -> Python: 0.0065736 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0021337 s
+Compute Graph
+Computing Graph: 0.3764556 s
+Analyze Graph
+Analyzing Graph: 0.0059378 s
+Converting Rust -> Python: 0.0621223 s
+<<<< Rust <<<<
+Scenario 1 | 45 deg
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0020915 s
+Compute Graph
+Computing Graph: 0.0124203 s
+Analyze Graph
+Analyzing Graph: 0.0002685 s
+Converting Rust -> Python: 0.003144 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.00209 s
+Compute Graph
+Computing Graph: 0.0147366 s
+Analyze Graph
+Analyzing Graph: 0.0003409 s
+Converting Rust -> Python: 0.0034986 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0011855 s
+Compute Graph
+Computing Graph: 0.0730554 s
+Analyze Graph
+Analyzing Graph: 0.0020387 s
+Converting Rust -> Python: 0.0195815 s
+<<<< Rust <<<<
+Scenario 1 | 60 deg
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0015117 s
+Compute Graph
+Computing Graph: 0.0067043 s
+Analyze Graph
+Analyzing Graph: 0.0001574 s
+Converting Rust -> Python: 0.001631 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.002044 s
+Compute Graph
+Computing Graph: 0.0133916 s
+Analyze Graph
+Analyzing Graph: 0.0003933 s
+Converting Rust -> Python: 0.0042012 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0019924 s
+Compute Graph
+Computing Graph: 0.0621653 s
+Analyze Graph
+Analyzing Graph: 0.001263 s
+Converting Rust -> Python: 0.0161878 s
+<<<< Rust <<<<
+Scenario 1 | 90 deg
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0008986 s
+Compute Graph
+Computing Graph: 0.0069581 s
+Analyze Graph
+Analyzing Graph: 0.0001302 s
+Converting Rust -> Python: 0.0016924 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.00094 s
+Compute Graph
+Computing Graph: 0.0085845 s
+Analyze Graph
+Analyzing Graph: 0.0001818 s
+Converting Rust -> Python: 0.0026713 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0018521 s
+Compute Graph
+Computing Graph: 0.0294962 s
+Analyze Graph
+Analyzing Graph: 0.0008685 s
+Converting Rust -> Python: 0.0079756 s
+<<<< Rust <<<<
+
+4. Scenario 2 flip angle 45 deg
+
+5. Scenario 2 matrix and FOV sweeps
+Scenario 2 | A, 240 mm, 64 × 64, 45 deg
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0005995 s
+Compute Graph
+Computing Graph: 0.0031944 s
+Analyze Graph
+Analyzing Graph: 0.0001348 s
+Converting Rust -> Python: 0.0017303 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.001146 s
+Compute Graph
+Computing Graph: 0.0048123 s
+Analyze Graph
+Analyzing Graph: 0.0001534 s
+Converting Rust -> Python: 0.0018987 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0006054 s
+Compute Graph
+Computing Graph: 0.017235 s
+Analyze Graph
+Analyzing Graph: 0.0008121 s
+Converting Rust -> Python: 0.0076707 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0006801 s
+Compute Graph
+Computing Graph: 0.0047347 s
+Analyze Graph
+Analyzing Graph: 0.0001874 s
+Converting Rust -> Python: 0.0023515 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0010608 s
+Compute Graph
+Computing Graph: 0.0037574 s
+Analyze Graph
+Analyzing Graph: 0.0001175 s
+Converting Rust -> Python: 0.0016187 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0004248 s
+Compute Graph
+Computing Graph: 0.0027031 s
+Analyze Graph
+Analyzing Graph: 0.0000878 s
+Converting Rust -> Python: 0.0015214 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0006896 s
+Compute Graph
+Computing Graph: 0.0160778 s
+Analyze Graph
+Analyzing Graph: 0.0008833 s
+Converting Rust -> Python: 0.0067485 s
+<<<< Rust <<<<
+Scenario 2 | A/B, 240 mm, 128 × 128, 45 deg
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0010082 s
+Compute Graph
+Computing Graph: 0.0095179 s
+Analyze Graph
+Analyzing Graph: 0.0001976 s
+Converting Rust -> Python: 0.0026467 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0011089 s
+Compute Graph
+Computing Graph: 0.0121335 s
+Analyze Graph
+Analyzing Graph: 0.0002708 s
+Converting Rust -> Python: 0.0041995 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0010988 s
+Compute Graph
+Computing Graph: 0.0551574 s
+Analyze Graph
+Analyzing Graph: 0.0019281 s
+Converting Rust -> Python: 0.0206973 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0007582 s
+Compute Graph
+Computing Graph: 0.0146288 s
+Analyze Graph
+Analyzing Graph: 0.0003292 s
+Converting Rust -> Python: 0.0040944 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0018225 s
+Compute Graph
+Computing Graph: 0.0123152 s
+Analyze Graph
+Analyzing Graph: 0.0002195 s
+Converting Rust -> Python: 0.0030448 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0019825 s
+Compute Graph
+Computing Graph: 0.0150478 s
+Analyze Graph
+Analyzing Graph: 0.0002751 s
+Converting Rust -> Python: 0.0034581 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0008188 s
+Compute Graph
+Computing Graph: 0.0672504 s
+Analyze Graph
+Analyzing Graph: 0.0019924 s
+Converting Rust -> Python: 0.0198469 s
+<<<< Rust <<<<
+Scenario 2 | A, 240 mm, 256 × 256, 45 deg
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.004171 s
+Compute Graph
+Computing Graph: 0.0436768 s
+Analyze Graph
+Analyzing Graph: 0.0004889 s
+Converting Rust -> Python: 0.0060492 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0037722 s
+Compute Graph
+Computing Graph: 0.0551724 s
+Analyze Graph
+Analyzing Graph: 0.0006448 s
+Converting Rust -> Python: 0.007266 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0050449 s
+Compute Graph
+Computing Graph: 0.2992628 s
+Analyze Graph
+Analyzing Graph: 0.0058852 s
+Converting Rust -> Python: 0.0630854 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0046572 s
+Compute Graph
+Computing Graph: 0.0689566 s
+Analyze Graph
+Analyzing Graph: 0.000777 s
+Converting Rust -> Python: 0.0088842 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0017338 s
+Compute Graph
+Computing Graph: 0.0320399 s
+Analyze Graph
+Analyzing Graph: 0.000427 s
+Converting Rust -> Python: 0.0048452 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0037257 s
+Compute Graph
+Computing Graph: 0.0452052 s
+Analyze Graph
+Analyzing Graph: 0.0005625 s
+Converting Rust -> Python: 0.0069664 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0037303 s
+Compute Graph
+Computing Graph: 0.27115938 s
+Analyze Graph
+Analyzing Graph: 0.0036325 s
+Converting Rust -> Python: 0.0420396 s
+<<<< Rust <<<<
+Scenario 2 | B, 180 mm, 128 × 128, 45 deg
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0010376 s
+Compute Graph
+Computing Graph: 0.0094507 s
+Analyze Graph
+Analyzing Graph: 0.0002479 s
+Converting Rust -> Python: 0.0025397 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0019524 s
+Compute Graph
+Computing Graph: 0.0153757 s
+Analyze Graph
+Analyzing Graph: 0.0003003 s
+Converting Rust -> Python: 0.0036215 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0019659 s
+Compute Graph
+Computing Graph: 0.0757706 s
+Analyze Graph
+Analyzing Graph: 0.0018293 s
+Converting Rust -> Python: 0.0179918 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0021354 s
+Compute Graph
+Computing Graph: 0.0190276 s
+Analyze Graph
+Analyzing Graph: 0.0004269 s
+Converting Rust -> Python: 0.0044089 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0007923 s
+Compute Graph
+Computing Graph: 0.0067579 s
+Analyze Graph
+Analyzing Graph: 0.0001329 s
+Converting Rust -> Python: 0.001817 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0008072 s
+Compute Graph
+Computing Graph: 0.0085298 s
+Analyze Graph
+Analyzing Graph: 0.0001606 s
+Converting Rust -> Python: 0.0020586 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0008176 s
+Compute Graph
+Computing Graph: 0.0507338 s
+Analyze Graph
+Analyzing Graph: 0.0016849 s
+Converting Rust -> Python: 0.0154288 s
+<<<< Rust <<<<
+Scenario 2 | B, 300 mm, 128 × 128, 45 deg
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0019396 s
+Compute Graph
+Computing Graph: 0.0122205 s
+Analyze Graph
+Analyzing Graph: 0.0002365 s
+Converting Rust -> Python: 0.0028498 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0020521 s
+Compute Graph
+Computing Graph: 0.0152682 s
+Analyze Graph
+Analyzing Graph: 0.0002816 s
+Converting Rust -> Python: 0.0035078 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0010083 s
+Compute Graph
+Computing Graph: 0.0744176 s
+Analyze Graph
+Analyzing Graph: 0.0018773 s
+Converting Rust -> Python: 0.0184906 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0011617 s
+Compute Graph
+Computing Graph: 0.0146511 s
+Analyze Graph
+Analyzing Graph: 0.0003053 s
+Converting Rust -> Python: 0.0037799 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0011007 s
+Compute Graph
+Computing Graph: 0.0094429 s
+Analyze Graph
+Analyzing Graph: 0.0002279 s
+Converting Rust -> Python: 0.0026277 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0013467 s
+Compute Graph
+Computing Graph: 0.0148209 s
+Analyze Graph
+Analyzing Graph: 0.0003391 s
+Converting Rust -> Python: 0.004038 s
+<<<< Rust <<<<
+>>>> Rust - compute_graph(...) >>>
+Converting Python -> Rust: 0.0020825 s
+Compute Graph
+Computing Graph: 0.076258704 s
+Analyze Graph
+Analyzing Graph: 0.0017376 s
+Converting Rust -> Python: 0.0179693 s
+<<<< Rust <<<<
+
+6. Results and hypothesis comparison
+Report written to verification\final_fix\shepp_logan\report.md

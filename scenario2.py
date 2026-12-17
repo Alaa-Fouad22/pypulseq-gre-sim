@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import logging
 from pathlib import Path
 
 import matplotlib
@@ -10,7 +11,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 import analytic as A
-from phantom import insert_lesions, load_brain
+from phantom import effective_config, insert_lesions, load_study_brains
 from recon import coordinates, image_extent, mean_roi, reconstruct, tissue_weights
 from simulate import simulate_brain
 from study import acquire, write_csv
@@ -60,20 +61,27 @@ def _measure_lesions(image, healthy, brain, fov, settings, true_contrast):
     return results
 
 
-def main(cfg: dict | None = None, angle: float | None = None, brain=None) -> dict:
+def main(cfg: dict | None = None, angle: float | None = None, brain=None, *, lesioned=None) -> dict:
     cfg = cfg or A.load_config()
-    brain = load_brain(cfg) if brain is None else brain
+    if brain is None:
+        brain, lesioned = load_study_brains(cfg)
+    elif lesioned is None:
+        lesioned = insert_lesions(brain, cfg)
+    cfg = effective_config(cfg, brain)
     s2 = cfg["scenario2"]
     angle = s2["flip_angle"] if angle is None else angle
     out = Path(cfg["output"]["dir"]) / "scenario2"
     out.mkdir(parents=True, exist_ok=True)
-    lesioned = insert_lesions(brain, cfg)
     sequence = cfg["sequence"]
     reference = A.lesion_contrast(cfg["lesions"], cfg["tissues"]["WM"], angle,
                                   sequence["TR"], sequence["TE"])
-    if not reference["ok"]:
-        raise ValueError(f"Lesion contrast at {angle:g} deg is too weak: {reference['contrast']:+.1%}")
     true_contrast = reference["contrast"]
+    if np.isclose(true_contrast, 0., atol=1e-12, rtol=0):
+        raise ValueError("Contrast recovery is undefined for zero intrinsic lesion contrast")
+    if not reference["ok"]:
+        logging.getLogger(__name__).warning(
+            "Weak intrinsic contrast at %g deg (%+.1f%%). Interpret normalized recovery with care.",
+            angle, 100 * true_contrast)
     support = brain.phase_support()
     summary, metrics, panels = [], [], []
     for (fov, matrix), experiment in sweep_settings(s2).items():

@@ -7,3 +7,9 @@ venv/
 
 # generated outputs (regenerate with the scripts)
 results/
+
+# Scratch files from local verification and pytest
+/verification/cache/matplotlib/
+/verification/**/pytest-of-*/
+/verification/post_implementation/mpl/
+/verification/final_fix/work/

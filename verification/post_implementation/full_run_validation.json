@@ -1,0 +1,145 @@
+{
+  "baseline": {
+    "phantom": {
+      "kind": "mrzero",
+      "properties": "table2",
+      "source": "https://raw.githubusercontent.com/MRsources/MRzero-Core/main/documentation/playground_mr0/numerical_brain_cropped.mat",
+      "sha256": "f32dcc37838e973caae1fc75deb0a803f4bee2bff29fb12589ae0ef5ec63f381",
+      "native_shape": [
+        141,
+        161
+      ],
+      "channels": {
+        "PD": "relative",
+        "T1": "s",
+        "T2": "s",
+        "B0": "Hz",
+        "B1": "relative"
+      },
+      "grid_shape": [
+        960,
+        960
+      ],
+      "spacing_mm": 0.25,
+      "phase_support_mm": [
+        -106.625,
+        115.625
+      ]
+    },
+    "WM_GM_CSF_fitted_ms": {
+      "WM": 839.4884372554488,
+      "GM": 1354.404659361479,
+      "CSF": 3413.8966250841954
+    },
+    "intrinsic_lesion_contrast": -0.25439485289237196,
+    "phase_wrap_fov_mm": [
+      180.0
+    ],
+    "acquisitions": 11,
+    "plots": 29,
+    "lesion_measurements": 15
+  },
+  "shepp_logan": {
+    "phantom": {
+      "kind": "shepp_logan",
+      "properties": "table2",
+      "source": "modified Shepp\u2013Logan ellipses",
+      "compartments": "synthetic intensity bands: CSF <0.15; WM [0.15,0.25); GM >=0.25",
+      "fallback_reason": null,
+      "grid_shape": [
+        960,
+        960
+      ],
+      "spacing_mm": 0.25,
+      "phase_support_mm": [
+        -110.375,
+        110.375
+      ]
+    },
+    "WM_GM_CSF_fitted_ms": {
+      "WM": 829.7784807419457,
+      "GM": 1335.798218468616,
+      "CSF": 3460.1567563213825
+    },
+    "intrinsic_lesion_contrast": -0.25439485289237196,
+    "phase_wrap_fov_mm": [
+      180.0
+    ],
+    "acquisitions": 11,
+    "plots": 29,
+    "lesion_measurements": 15
+  },
+  "native": {
+    "phantom": {
+      "kind": "mrzero",
+      "properties": "native",
+      "source": "https://raw.githubusercontent.com/MRsources/MRzero-Core/main/documentation/playground_mr0/numerical_brain_cropped.mat",
+      "sha256": "f32dcc37838e973caae1fc75deb0a803f4bee2bff29fb12589ae0ef5ec63f381",
+      "native_shape": [
+        141,
+        161
+      ],
+      "channels": {
+        "PD": "relative",
+        "T1": "s",
+        "T2": "s",
+        "B0": "Hz",
+        "B1": "relative"
+      },
+      "estimator": "native pixel median per nearest-Table-2-T1 class",
+      "t2prime_ms": 30.0,
+      "t2prime_provenance": "MRzero Core 1.6.1 VoxelGridPhantom.load_mat default of 0.03 s used as a model assumption",
+      "t2star_model": "1/T2* = 1/T2 + 1/T2prime",
+      "field_maps_used": false,
+      "grid_shape": [
+        960,
+        960
+      ],
+      "spacing_mm": 0.25,
+      "phase_support_mm": [
+        -106.625,
+        115.625
+      ]
+    },
+    "WM_GM_CSF_fitted_ms": {
+      "WM": 857.1970569823532,
+      "GM": 1527.8408336495888,
+      "CSF": 3595.5200000802542
+    },
+    "intrinsic_lesion_contrast": -0.035502912420285804,
+    "phase_wrap_fov_mm": [
+      180.0
+    ],
+    "acquisitions": 11,
+    "plots": 29,
+    "lesion_measurements": 15
+  },
+  "archive": {
+    "protected_files": 111,
+    "byte_identical_pulseq": 11,
+    "identical_tables_and_arrays": {
+      "scenario1": 4,
+      "scenario2": 7
+    }
+  },
+  "csf_diagnostics": {
+    "controls": [
+      [
+        40,
+        0
+      ],
+      [
+        80,
+        0
+      ],
+      [
+        80,
+        1
+      ]
+    ],
+    "max_relative_extra_cycle_change": 0.01679832330896658,
+    "max_relative_single_step_rf_cycle_change": 0.00017268062730124711,
+    "audit_scope": "Diagnostic measurements; no T1 pass threshold is applied",
+    "measurements": 28
+  }
+}

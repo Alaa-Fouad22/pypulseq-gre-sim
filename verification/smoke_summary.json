@@ -1,0 +1,14 @@
+{
+  "small_uniform_wall_s": 0.43831490000593476,
+  "actual_uniform_mean": 0.07193064627395224,
+  "ideal_uniform_signal": 0.07073641705170172,
+  "uniform_rel_error": 0.016882806226637737,
+  "uniform_nonuniformity": 7.877465168598477e-06,
+  "asymmetric_peak_yx": [
+    6,
+    11
+  ],
+  "direct_vs_fast_relative_complex_l2": 4.149691264923565e-07,
+  "n64_real_brain_wall_s": 0.9837460000126157,
+  "total_smoke_wall_s": 2.0342713000136428
+}

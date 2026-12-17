@@ -1,0 +1,21 @@
+{
+  "max_signal_difference": 5.412337245047638e-16,
+  "tissues": {
+    "WM": {
+      "ernst_deg": 27.532361588975935,
+      "vfa_t1_ms": 832.0000000000008
+    },
+    "GM": {
+      "ernst_deg": 21.932963245338346,
+      "vfa_t1_ms": 1330.9999999999993
+    },
+    "CSF": {
+      "ernst_deg": 12.308887776710968,
+      "vfa_t1_ms": 4299.999999999997
+    }
+  },
+  "contrast_crossover_deg": 15.621028526370441,
+  "contrast_maximum_deg": 47.82916920567469,
+  "max_absolute_difference": 0.02540498282060487,
+  "intrinsic_lesion_contrast": -0.25439485289237196
+}

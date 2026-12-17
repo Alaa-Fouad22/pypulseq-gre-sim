@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites name="pytest tests">
+  <testsuite name="pytest" errors="0" failures="1" skipped="0" tests="2" time="4.312" timestamp="2026-12-17T01:41:17.171978+02:00">
+    <testcase classname="verification.tests.test_audit_acceptance" name="test_nondefault_nex_changes_acquired_repetitions" time="0.072" />
+    <testcase classname="verification.tests.test_audit_acceptance" name="test_csf_vfa_agrees_with_ground_truth_within_audit_screen" time="0.024">
+      <failure message="AssertionError: CSF fit 3413.9 ms versus 4300.0 ms.&#10;assert 0.20607055230601645 &lt; 0.05&#10; +  where 0.20607055230601645 = abs(((3413.8966250841295 / 4300.0) - 1))">def test_csf_vfa_agrees_with_ground_truth_within_audit_screen():
+        """Use an explicitly diagnostic 5% accuracy screen, absent from the proposal."""
+        with np.load(audit.OUT/"reproduction/scenario1/images.npz") as data:
+            signals = data["magnitude"][:,data["CSF"]].mean(axis=1)
+            fitted, *_ = ref.vfa(signals,data["angles_deg"],100)
+        truth = audit.configuration()["tissues"]["CSF"]["T1"]
+&gt;       assert abs(fitted/truth-1) &lt; .05, f"CSF fit {fitted:.1f} ms versus {truth:.1f} ms."
+E       AssertionError: CSF fit 3413.9 ms versus 4300.0 ms.
+E       assert 0.20607055230601645 &lt; 0.05
+E        +  where 0.20607055230601645 = abs(((3413.8966250841295 / 4300.0) - 1))
+
+verification\tests\test_audit_acceptance.py:26: AssertionError</failure>
+    </testcase>
+  </testsuite>
+</testsuites>

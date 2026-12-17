@@ -10,7 +10,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 import analytic as A
-from phantom import load_brain
+from phantom import effective_config, load_brain
 from recon import image_extent, mean_roi, tissue_weights
 from study import acquire, write_csv
 
@@ -29,6 +29,7 @@ def peak_angle(angles, values):
 def main(cfg: dict | None = None, brain=None) -> dict:
     cfg = cfg or A.load_config()
     brain = load_brain(cfg) if brain is None else brain
+    cfg = effective_config(cfg, brain)
     out = Path(cfg["output"]["dir"]) / "scenario1"
     out.mkdir(parents=True, exist_ok=True)
     settings = cfg["scenario1"]

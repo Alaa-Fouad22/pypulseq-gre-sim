@@ -1,0 +1,7 @@
+base_config: ../config.yaml
+phantom:
+  kind: shepp_logan
+scenario2:
+  select_from_scenario1: false
+output:
+  dir: verification/post_implementation/shepp_logan

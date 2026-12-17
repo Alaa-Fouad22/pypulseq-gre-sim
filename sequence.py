@@ -48,9 +48,10 @@ def _ceil_raster(t: float, raster: float) -> float:
 
 
 def build_gre(flip_angle_deg: float, fov_mm: float, N: int, cfg: dict,
-              n_dummy: int | None = None) -> pp.Sequence:
+              n_dummy: int | None = None, *, rf_cycle_start: int = 0) -> pp.Sequence:
     """Build one Cartesian spoiled GRE sequence (square FOV, N x N matrix)."""
     s = cfg["sequence"]
+    averages = A.validate_nex(s["NEX"])
     system = make_system(cfg)
     seq = pp.Sequence(system)
     raster = system.grad_raster_time
@@ -86,8 +87,9 @@ def build_gre(flip_angle_deg: float, fov_mm: float, N: int, cfg: dict,
     t_pre = _ceil_raster(t_pre, raster)
     gx_pre = pp.make_trapezoid(channel="x", area=gx_pre_area, duration=t_pre, system=system)
 
-    # --- 5. spoiler: 2 full phase cycles across one pixel along x ---------------
-    gx_spoil = pp.make_trapezoid(channel="x", area=2 * N * dk, system=system)
+    # --- 5. spoiler moment in phase cycles per reconstructed pixel along x -----
+    spoiler_cycles = s.get("spoiler_cycles_per_pixel", 2)
+    gx_spoil = pp.make_trapezoid(channel="x", area=spoiler_cycles * N * dk, system=system)
 
     # --- timing ----------------------------------------------------------------
     t_rf_to_end = pp.calc_duration(rf) - rf.delay - pp.calc_rf_center(rf)[0]
@@ -106,7 +108,8 @@ def build_gre(flip_angle_deg: float, fov_mm: float, N: int, cfg: dict,
 
     # --- assemble --------------------------------------------------------------
     rf_inc_step = s["rf_spoil_increment"]
-    rf_phase, rf_inc = 0.0, 0.0
+    rf_inc = rf_inc_step * rf_cycle_start % 360.0
+    rf_phase = rf_inc_step * rf_cycle_start * (rf_cycle_start + 1) / 2 % 360.0
 
     def one_tr(line: int | None):
         nonlocal rf_phase, rf_inc
@@ -135,8 +138,10 @@ def build_gre(flip_angle_deg: float, fov_mm: float, N: int, cfg: dict,
 
     for _ in range(n_dummy):
         one_tr(None)
-    for m in range(N):
-        one_tr(m)
+    # Keep RF spoiling continuous across complete, identically ordered passes.
+    for _ in range(averages):
+        for m in range(N):
+            one_tr(m)
 
     ok, report = seq.check_timing()
     if not ok:
@@ -149,11 +154,108 @@ def build_gre(flip_angle_deg: float, fov_mm: float, N: int, cfg: dict,
     seq.set_definition("TR", TR)
     seq.set_definition("TE", TE)
     seq.set_definition("Dummies", int(n_dummy))
+    if averages > 1:
+        seq.set_definition("NEX", averages)
     return seq
 
 
 def seq_name(flip_angle_deg, fov_mm, N) -> str:
     return f"gre_fa{flip_angle_deg:g}_fov{fov_mm:g}_N{N}"
+
+
+def _measure_rf_spoiling(filename, rf_phases, receiver_errors, configured_increment):
+    # Pulseq writes phase in radians with six significant digits. Taking two
+    # differences can amplify its 5 µrad rounding error by a factor of four.
+    phase_tolerance = 2.01e-5
+    if len(rf_phases) < 3 or not np.isfinite(rf_phases).all():
+        raise ValueError(f"{filename}: at least three finite RF events are required to measure spoiling")
+    increments = np.exp(1j * np.diff(rf_phases, n=2))
+    measured = np.angle(np.mean(increments))
+    if np.max(np.abs(np.angle(increments * np.exp(-1j * measured)))) > phase_tolerance:
+        raise ValueError(f"{filename}: RF events do not follow a quadratic phase train")
+    measured_deg = np.rad2deg(measured) % 360.0
+    config_error = np.angle(np.exp(1j * (measured - np.deg2rad(configured_increment))))
+    if not np.isfinite(config_error) or abs(config_error) > phase_tolerance:
+        raise ValueError(f"{filename}: RF spoiling mismatch (configured {configured_increment:g}°, "
+                         f"measured {measured_deg:.4f}°)")
+    if not np.isfinite(receiver_errors).all() or np.max(np.abs(receiver_errors)) > 1.01e-5:
+        raise ValueError(f"{filename}: ADC receiver phase does not match the preceding RF phase")
+    # Avoid rounding an increment indistinguishable from zero to 360°.
+    return float(measured_deg if abs(measured) > phase_tolerance else 0.)
+
+
+def measure_acquisition(path: Path, cfg: dict) -> dict:
+    """Measure the serialized Cartesian acquisition and validate raster timing."""
+    seq = pp.Sequence(make_system(cfg))
+    seq.read(str(path))
+    ok, errors = seq.check_timing()
+    if not ok:
+        raise ValueError(f"{path.name}: exported timing check failed: {errors}")
+    n = int(seq.get_definition("Matrix")[0])
+    fov = float(seq.get_definition("FOV")[0])
+    dummies = int(seq.get_definition("Dummies"))
+    averages = A.validate_nex(cfg["sequence"]["NEX"])
+    nominal_tr = cfg["sequence"]["TR"] * 1e-3
+    nominal_te = cfg["sequence"]["TE"] * 1e-3
+    time = 0.
+    rf_centers, rf_phases, receiver_errors = [], [], []
+    echoes, readouts, spoilers = [], [], []
+    final_spoiler = None
+    for block_id in seq.block_events:
+        block = seq.get_block(block_id)
+        if block.rf is not None:
+            if final_spoiler is not None:
+                spoilers.append(final_spoiler)
+            final_spoiler = None
+            rf_centers.append(time + block.rf.delay + pp.calc_rf_center(block.rf)[0])
+            rf_phases.append(block.rf.phase_offset)
+        if block.gx is not None:
+            final_spoiler = block.gx.area
+        if block.adc is not None:
+            adc = block.adc
+            echoes.append(time + adc.delay + (n // 2 + .5) * adc.dwell - rf_centers[-1])
+            readouts.append((adc.num_samples, adc.dwell, block.gx.amplitude))
+            receiver_errors.append(np.angle(np.exp(1j * (adc.phase_offset - rf_phases[-1]))))
+        time += block.block_duration
+    spoilers.append(final_spoiler)
+    if (len(rf_centers) != dummies + averages * n or len(readouts) != averages * n
+            or any(row != readouts[0] for row in readouts) or readouts[0][0] != n):
+        raise ValueError(f"{path.name}: inconsistent RF or ADC count or readout")
+    configured_increment = cfg["sequence"]["rf_spoil_increment"]
+    measured_increment = _measure_rf_spoiling(path.name, rf_phases, receiver_errors, configured_increment)
+    tr = np.diff(rf_centers)
+    te_tolerance = seq.block_duration_raster / 2
+    if (not np.allclose(tr, nominal_tr, atol=1e-9, rtol=0)
+            or not np.isclose(time, nominal_tr * len(rf_centers), atol=1e-9, rtol=0)
+            or np.max(np.abs(np.asarray(echoes) - nominal_te)) > te_tolerance + 1e-9):
+        raise ValueError(f"{path.name}: measured TR or central-sample TE is outside tolerance")
+    k = seq.calculate_kspace(output_as_dict=True)["k_traj_adc"].reshape(3, averages, n, n)
+    grid = (np.arange(n) - n // 2) / fov
+    if (not np.allclose(k[0], grid, atol=.01, rtol=0)
+            or not np.allclose(k[1], grid[:, None], atol=.01, rtol=0)
+            or not np.allclose(k[2], 0, atol=.01, rtol=0)):
+        raise ValueError(f"{path.name}: central sample or Cartesian coverage is incorrect")
+    samples, dwell, readout = readouts[0]
+    gamma = cfg["physics"]["gamma_bar"]
+    spoiler_cycles_per_pixel = float(np.mean(spoilers)) * fov/n
+    return dict(
+        file=path.name, matrix=n, fov_mm=fov*1e3, flip_angle_deg=float(seq.get_definition("FlipAngle")),
+        nominal_tr_ms=nominal_tr*1e3, measured_tr_ms=float(np.mean(tr))*1e3,
+        nominal_te_ms=nominal_te*1e3, measured_te_ms=echoes[n//2]*1e3,
+        min_te_ms=min(echoes)*1e3, max_te_ms=max(echoes)*1e3,
+        te_tolerance_us=te_tolerance*1e6, adc_duration_ms=samples*dwell*1e3,
+        adc_dwell_us=dwell*1e6, readout_bandwidth_hz=1/dwell,
+        bandwidth_per_pixel_hz=1/(dwell*n), readout_gradient_mtm=readout/gamma*1e3,
+        gradient_spoiler_cycles_per_mm=spoiler_cycles_per_pixel*n/(fov*1e3),
+        gradient_spoiler_cycles_per_pixel=spoiler_cycles_per_pixel,
+        gradient_spoiler_mtm_ms=float(np.mean(spoilers))/gamma*1e6,
+        rf_spoil_increment_deg=configured_increment,
+        configured_rf_spoil_increment_deg=configured_increment,
+        measured_rf_spoil_increment_deg=measured_increment,
+        rf_spoil_validation="passed",
+        dummy_repetitions=dummies, NEX=averages, adc_lines=len(readouts),
+        nominal_scan_s=A.scan_time(nominal_tr*1e3, n, averages), duration_s=time,
+    )
 
 
 def all_settings(cfg: dict) -> list[tuple[float, float, int]]:
@@ -230,14 +332,13 @@ def main(cfg: dict | None = None, plots: bool = True):
     cfg = cfg or A.load_config()
     out = Path(cfg["output"]["dir"]) / "seq"
     (out / "plots").mkdir(parents=True, exist_ok=True)
-    TR = cfg["sequence"]["TR"]
     print(f"{'file':32s} dummies  total[s]")
     for fa, fov, N in all_settings(cfg):
         seq = build_gre(fa, fov, N, cfg)
         name = seq_name(fa, fov, N)
         seq.write(str(out / f"{name}.seq"))
         nd = int(seq.get_definition("Dummies"))
-        print(f"{name:32s} {nd:5d}   {(nd + N) * TR / 1e3:6.1f}")
+        print(f"{name:32s} {nd:5d}   {seq.duration()[0]:6.1f}")
         if plots:
             plot_sequence(seq, cfg, out / "plots" / name)
     print(f"\n.seq files written to {out}/")

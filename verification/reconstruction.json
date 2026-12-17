@@ -1,0 +1,26 @@
+{
+  "uniform_kspace": {
+    "shape": [
+      16,
+      16
+    ],
+    "complex_error": 7.2772364867478326e-09,
+    "signal_peak": 0.07193298637866974
+  },
+  "object_kspace": {
+    "shape": [
+      16,
+      16
+    ],
+    "complex_error": 2.160268449020578e-09,
+    "signal_peak": 0.09205202013254166
+  },
+  "brain_kspace": {
+    "shape": [
+      64,
+      64
+    ],
+    "complex_error": 4.0251566003272e-16,
+    "signal_peak": 0.13124063743170244
+  }
+}
